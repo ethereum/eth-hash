@@ -18,11 +18,11 @@ class CryptodomePreimage(PreImageAPI):
         # pycryptodome doesn't expose a `copy` mechanism for it's hash objects
         # so we keep a record of all of the parts for when/if we need to copy
         # them.
-        self._parts = [prehash]
+        self._parts = [bytes(prehash)]
 
     def update(self, prehash: bytes) -> None:
         self._hash.update(prehash)
-        self._parts.append(prehash)
+        self._parts.append(bytes(prehash))
 
     def digest(self) -> bytes:
         return cast(bytes, self._hash.digest())
