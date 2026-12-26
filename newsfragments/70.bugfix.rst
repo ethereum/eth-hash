@@ -1,0 +1,1 @@
+Fix incorrect PyCryptodome preimage copies when a caller mutates a bytearray after passing it to the hash constructor or update method.
