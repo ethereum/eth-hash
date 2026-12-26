@@ -13,16 +13,18 @@ from eth_hash.abc import (
 
 
 class CryptodomePreimage(PreImageAPI):
-    def __init__(self, prehash: bytes) -> None:
-        self._hash = keccak.new(data=prehash, digest_bits=256, update_after_digest=True)
+    def __init__(self, prehash: bytes | bytearray) -> None:
+        data = bytes(prehash) if isinstance(prehash, bytearray) else prehash
+        self._hash = keccak.new(data=data, digest_bits=256, update_after_digest=True)
         # pycryptodome doesn't expose a `copy` mechanism for it's hash objects
         # so we keep a record of all of the parts for when/if we need to copy
         # them.
-        self._parts = [prehash]
+        self._parts = [data]
 
-    def update(self, prehash: bytes) -> None:
-        self._hash.update(prehash)
-        self._parts.append(prehash)
+    def update(self, prehash: bytes | bytearray) -> None:
+        data = bytes(prehash) if isinstance(prehash, bytearray) else prehash
+        self._hash.update(data)
+        self._parts.append(data)
 
     def digest(self) -> bytes:
         return cast(bytes, self._hash.digest())
