@@ -1,0 +1,1 @@
+Preserve the initial Keccak-256 backend validation when Python runs with optimization enabled.
