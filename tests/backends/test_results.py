@@ -92,6 +92,21 @@ def test_copy_keccak_256_preimage(keccak):
     )
 
 
+@pytest.mark.parametrize("mutable_initial", [True, False])
+def test_copy_keccak_256_preimage_after_input_mutation(keccak, mutable_initial):
+    initial = bytearray(b"arst")
+    updated = bytearray(b"tsra")
+    preimage = keccak.new(initial if mutable_initial else b"arst")
+    preimage.update(b"tsra" if mutable_initial else updated)
+
+    expected = keccak(b"arsttsra")
+    initial[:] = b"xxxx"
+    updated[:] = b"yyyy"
+
+    assert preimage.digest() == expected
+    assert preimage.copy().digest() == expected
+
+
 def test_update_digest_update(keccak):
     preimage = keccak.new(b"")
     preimage.update(b"arst")
