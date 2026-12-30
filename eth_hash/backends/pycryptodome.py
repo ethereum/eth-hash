@@ -12,17 +12,24 @@ from eth_hash.abc import (
 )
 
 
+def _snapshot(prehash: bytes | bytearray | memoryview) -> bytes:
+    # A read-only view may still refer to a mutable underlying buffer.
+    if isinstance(prehash, memoryview) and not prehash.c_contiguous:
+        raise BufferError("memoryview: underlying buffer is not C-contiguous")
+    return bytes(prehash) if isinstance(prehash, (bytearray, memoryview)) else prehash
+
+
 class CryptodomePreimage(PreImageAPI):
-    def __init__(self, prehash: bytes | bytearray) -> None:
-        data = bytes(prehash) if isinstance(prehash, bytearray) else prehash
+    def __init__(self, prehash: bytes | bytearray | memoryview) -> None:
+        data = _snapshot(prehash)
         self._hash = keccak.new(data=data, digest_bits=256, update_after_digest=True)
         # pycryptodome doesn't expose a `copy` mechanism for it's hash objects
         # so we keep a record of all of the parts for when/if we need to copy
         # them.
         self._parts = [data]
 
-    def update(self, prehash: bytes | bytearray) -> None:
-        data = bytes(prehash) if isinstance(prehash, bytearray) else prehash
+    def update(self, prehash: bytes | bytearray | memoryview) -> None:
+        data = _snapshot(prehash)
         self._hash.update(data)
         self._parts.append(data)
 
